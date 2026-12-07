@@ -13,7 +13,6 @@ source_directory = Path('/data/csci460/BTD')
 # get img dimensions from PIL to determine HxW from one img to resize to a standard
 with Image.open('/data/csci460/BTD/yes/y0.jpg') as img:
     img_height, img_width = img.size[1], img.size[0]
-    
 file_paths = []
 labels = []
 
@@ -47,13 +46,11 @@ def load_and_preprocess_img(path, label):
     img = tf.image.decode_jpeg(img, channels = 3)
     img = tf.image.convert_image_dtype(img, tf.float32)
     img = tf.image.resize(img, [img_height, img_width])
-    #parts = tf.strings.split(path, os.path.sep)
-    #label = tf.argmax(parts[-1] == ['yes','no'])
     return img, label
 
 def create_dataset(paths, labels, is_training = False):
     ds = tf.data.Dataset.from_tensor_slices((paths, labels))
-    # if training data, shuffle data
+    # if training data, shuffle data. from documentation: use reshuffle per iteration if a reshuffle every epoch is desired
     if is_training:
         ds.shuffle(buffer_size=len(paths), seed = 45431)
     ds = ds.map(load_and_preprocess_img, num_parallel_calls=tf.data.AUTOTUNE)
@@ -78,15 +75,31 @@ model.add(layers.Dense(64, activation='relu'))
 model.add(layers.Dense(2, activation='softmax'))
 
 loss_function = tf.keras.losses.SparseCategoricalCrossentropy() # changed from Categorical to keep integer labels
+                                                                # since i was getting an error from example code loss func
 
 opt = tf.keras.optimizers.SGD(learning_rate=0.01)
 model.compile(optimizer=opt,
               loss=loss_function,
               metrics=['accuracy'])
 
-history = model.fit(training_ds, epochs = 9, 
-                    validation_data = validation_ds)
+# got annoyed with model training taking so long, discovered the following reference:
+# https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/EarlyStopping
+# hence, I figured since it was mentioned in class that it might be beneficial in application
+# this should also help to prevent overfitting
+stopping_criterion = tf.keras.callbacks.EarlyStopping(
+    monitor='val_loss',
+    patience=3,
+    restore_best_weights=True
+)
+
+history = model.fit(training_ds, epochs = 10, 
+                    validation_data = validation_ds,
+                    callbacks = [stopping_criterion])
 testing_loss, testing_acc = model.evaluate(testing_ds, verbose=2)
+
+# also evaluate classification on TR+VL to ensure model does not overfit
+fitness_ds = training_ds.concatenate(validation_ds)
+fitness_loss, fitness_acc = model.evaluate(fitness_ds)
 
 def evaluate_classes(model, dataset):
     true_labels = []
@@ -97,6 +110,9 @@ def evaluate_classes(model, dataset):
             np.argmax(predictions, axis=1)
         )
         true_labels.extend(labels.numpy())
+    # convert list to np array for np.mean()
+    true_labels = np.array(true_labels)
+    predicted_labels = np.array(predicted_labels)
     print(classification_report(
         true_labels,
         predicted_labels,
@@ -104,10 +120,22 @@ def evaluate_classes(model, dataset):
         target_names=['no', 'yes'],
         zero_division=0
     ))
-    print("Confusion Matrix:")
+    print("confusion Matrix:")
     print(confusion_matrix(true_labels, predicted_labels))
+    # calculate accuracy for each individual class
+    print("individual class accuracy:")
+    for class_id, class_name in [(0, 'no'), (1, 'yes')]:
+        class_filter = true_labels == class_id
+        accuracy = np.mean(
+            predicted_labels[class_filter] == true_labels[class_filter]
+        )
+        print(f'{class_name} accuracy: {accuracy:.4f}')
 
+print('accuracy for testing:')
 evaluate_classes(model, testing_ds)
+
+print('accuracy for TR+VL')
+evaluate_classes(model, fitness_ds)
 
 plt.figure(figsize=(10, 6))
 plt.plot(
@@ -122,7 +150,7 @@ plt.axhline(
     y=testing_acc,
     color='red',
     linestyle='--',
-    label='Testing accuracy'
+    label='Testing accuracy for hold-out set'
 )
 plt.xlabel('Epoch')
 plt.ylabel('Accuracy')
@@ -132,4 +160,3 @@ plt.legend(loc='lower right')
 plt.grid(True)
 plt.savefig('training_results.pdf', format='pdf', bbox_inches='tight')
 plt.close()
-#print(testing_acc)

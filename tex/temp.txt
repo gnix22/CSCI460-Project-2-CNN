@@ -1,0 +1,54 @@
+Epoch 1/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 20s 289ms/step - accuracy: 0.6951 - loss: 0.5740 - val_accuracy: 0.7317 - val_loss: 0.5283
+Epoch 2/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 288ms/step - accuracy: 0.7813 - loss: 0.4802 - val_accuracy: 0.7650 - val_loss: 0.4897
+Epoch 3/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 285ms/step - accuracy: 0.8199 - loss: 0.4274 - val_accuracy: 0.7960 - val_loss: 0.4522
+Epoch 4/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 287ms/step - accuracy: 0.8433 - loss: 0.3753 - val_accuracy: 0.8204 - val_loss: 0.4193
+Epoch 5/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 288ms/step - accuracy: 0.8685 - loss: 0.3208 - val_accuracy: 0.8581 - val_loss: 0.3726
+Epoch 6/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 289ms/step - accuracy: 0.8966 - loss: 0.2785 - val_accuracy: 0.8825 - val_loss: 0.3245
+Epoch 7/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 287ms/step - accuracy: 0.9343 - loss: 0.1945 - val_accuracy: 0.9157 - val_loss: 0.2603
+Epoch 8/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 289ms/step - accuracy: 0.9543 - loss: 0.1440 - val_accuracy: 0.9268 - val_loss: 0.1990
+Epoch 9/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 286ms/step - accuracy: 0.9776 - loss: 0.0892 - val_accuracy: 0.9446 - val_loss: 0.1595
+Epoch 10/10
+66/66 ━━━━━━━━━━━━━━━━━━━━ 19s 287ms/step - accuracy: 0.9871 - loss: 0.0571 - val_accuracy: 0.9579 - val_loss: 0.1458
+15/15 - 1s - 74ms/step - accuracy: 0.9689 - loss: 0.0940
+81/81 ━━━━━━━━━━━━━━━━━━━━ 6s 78ms/step - accuracy: 0.9898 - loss: 0.0504
+accuracy for testing:
+              precision    recall  f1-score   support
+
+          no       0.98      0.96      0.97       225
+         yes       0.96      0.98      0.97       225
+
+    accuracy                           0.97       450
+   macro avg       0.97      0.97      0.97       450
+weighted avg       0.97      0.97      0.97       450
+
+confusion Matrix:
+[[215  10]
+ [  4 221]]
+individual Class Accuracy:
+no accuracy: 0.9556
+yes accuracy: 0.9822
+accuracy for TR+VL
+              precision    recall  f1-score   support
+
+          no       1.00      0.98      0.99      1275
+         yes       0.98      1.00      0.99      1275
+
+    accuracy                           0.99      2550
+   macro avg       0.99      0.99      0.99      2550
+weighted avg       0.99      0.99      0.99      2550
+
+confusion Matrix:
+[[1254   21]
+ [   5 1270]]
+individual Class Accuracy:
+no accuracy: 0.9835
+yes accuracy: 0.9961
