@@ -84,7 +84,7 @@ model.compile(optimizer=opt,
 
 # got annoyed with model training taking so long, discovered the following reference:
 # https://www.tensorflow.org/api_docs/python/tf/keras/callbacks/EarlyStopping
-# hence, I figured since it was mentioned in class that it might be beneficial in application
+# hence, I figured since it was mentioned in class at one point, that it might be beneficial in application
 # this should also help to prevent overfitting
 stopping_criterion = tf.keras.callbacks.EarlyStopping(
     monitor='val_loss',

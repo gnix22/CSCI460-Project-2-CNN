@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx} % Use this package to include images
+\usepackage{amsmath} % A library of many standard math expressions
+\usepackage[margin=1in]{geometry}% Sets 1in margins.
+\usepackage{fancyhdr} % Creates headers and footers
+\usepackage{enumerate}  %These two package give custom labels to a list
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{amsthm} % for theorem style environments for question and answers for readablity
+\usepackage{titlesec}
+% Customize section font size
+\titleformat*{\section}{\fontsize{14pt}{16pt}\bfseries\selectfont}
+% Customize subsection font size
+\titleformat*{\subsection}{\fontsize{12pt}{14pt}\bfseries\selectfont}
+\titlespacing*{\section}{0pt}{1ex}{0.5ex}
+\titlespacing*{\subsection}{0pt}{0.8ex}{0.4ex}
+\newtheorem*{thm}{Theorem}
+\theoremstyle{definition}
+\newtheorem*{q}{Question}
+\newtheorem*{ans}{Answer}
+\title{CSCI460 Project 2: Convolutional Neural Network}
+\author{Garrett Nix}
+\date{\today}
+\begin{document}
+\maketitle
+\vspace{-2em}  % Remove space after title block
+\section{Introduction}
+In the medical field, there is an increased need in the ability to acheive a high level of accuracy in classification of various diseases, particularly brain tumors. This arises from a need to diagnose these tumors as quickly as possible, in order to effectively treat the disease; this also helps to be a reference, or second opinion that doctors and practicioners can use in the clinical space. Thus in this project, a Convolutional Neural Network (CNN) was created in order to classify MRI scans in order to determine whether a particular patient would be classified as having a brain tumor, versus not.
+The data and model development will be investigated, and a discussion of results and limitations will be provided.
+
+\section{Data and Methodology}
+The data provided was given by \textit{Winthrop University's Department of Computer Science} for use by the \textit{CSCI460 Machine Learning} class. 
+The dataset consists of 3000 MRI scans split evenly into images labeled `yes', and `no'. 
+Following typical convention, a 70-15-15 split is used, where 70\% of the data is used for training, and 15\% of the data is used for testing and validation, respectively. This was done using \textit{sci-kit learn}'s \texttt{train\_test\_split()} method where the data is first separated into a testing set, then using the remaining data, the training and validation sets were obtained. The images within each respective set are then preprocessed and placed into a TensorFlow Dataset for model fitting. Keras was used to develop a CNN with three convolutional layers, three 2x2 max-pooling layers, and two dense layers.
+
+In order to optimize the model, sparse categorical cross-entropy is used as a loss function to minimize, with stochastic gradient descent as the optimizer. The model is trained for 10 epochs using a batch size of 32, using a early stopping criterion of 3 epochs monitoring the validation loss accuracy in an attempt to avoid overfitting. The model is then fit to the training data, and the prediction accuracy for the model is observed for the hold-out test set, as well as the training and validation sets combined. 
+
+\section{Results}
+Evaluating the model in regard to the training+validation set, the model obtains a prediction accuracy of approximately 99\% for 2,550 images (1,275 images per class). Out of the 1,275 images in the `no' class, 1,254 were classified as true-negative, while 1,270 images in the `yes' were true-positive. The individual accuracy of each class was computed, having an accuracy of 98.35\% and 99.61\% for `no' and `yes', respectively. Using \textit{sci-kit learn}'s \texttt{classification\_report()} method is used to provide other useful scoring criteria for the model, seen in Table \ref{tab:1}.
+
+For the training set, the model provides an accuracy of approximately 96.89\% for a sample size of 450 images. The `no' class is correctly classified for 215 images out of 250, and the `yes' class is correctly classified for 221 out of 250 images. Individual class accuracies are measured at 95.56\%, and 98.22\%, respectively. Other metrics along with the individual class accuracies are summarized in Table \ref{tab:2}.
+
+\begin{table}[ht]
+    \centering
+    \caption{Classification performance on the combined training+validation datasets.}
+    \label{tab:1}
+    \begin{tabular}{l|c|c}
+        \textbf{Metric} & \textbf{No} & \textbf{Yes} \\
+        \hline
+        Precision & 1.00 & 0.98 \\
+        Recall & 0.98 & 1.00 \\
+        F1-score & 0.99 & 0.99 \\
+        Class Accuracy & 98.35\% & 99.61\% \\
+        Support & 1275 & 1275 \\
+    \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+    \centering
+    \caption{Classification performance on the unseen testing dataset.}
+    \label{tab:2}
+    \begin{tabular}{l|c|c}
+        \textbf{Metric} & \textbf{No} & \textbf{Yes} \\
+        \hline
+        Precision & 0.98 & 0.96 \\
+        Recall & 0.96 & 0.98 \\
+        F1-score & 0.97 & 0.97 \\
+        Class Accuracy & 95.56\% & 98.22\%\\
+        Support & 225 & 225 \\
+    \end{tabular}
+\end{table}
+
+Though there is a slight difference in the classification performance between the two classes overall, this does not seem to suggest that there is a significant bias within the data. There does seem to be some level of overfitting when comparing the performance of the combined training and validation set against the testing set, however, this requires further investigation, and the potential for a different approach to be taken in regard to the model selection.
+
+In Figure \ref{fig:1}, a visualization of the training and validation accuracy along at each epoch, along with the overall accuracy of the hold-out testing set. It can be see that the accuracy improves steadily with each epoch, beginning to slow its improvement around the sixth epoch, and starting to reach an overall accuracy around the eighth epoch. This suggests that approximately ten epoch may be sufficient without the extra computational cost of more epochs to iterate through the dataset.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.6\textwidth]{img/training_results.pdf}
+    \caption{Training and validation accuracies compared with hold-out test set.}
+    \label{fig:1}
+\end{figure}
+
+\section{Discussion and Limitations}
+Overall, the model provides a strong classification performance for both the combined datasets, as well as the testing data. There are however a few improvements that could be made in future iterations; further investigation into hypertuning the parameters may provide a better fit over less epochs, improving computational cost of the current architecture. As far as the data is concerned, to provide applicability in a real-world context, MRI scans from other sources would provide benefit in being able train for classification, rather than using this dataset independently. 
+
+\section{Conclusion}
+In this project, brain tumor MRI scans were classified using a CNN using independent data provided. The data and preprocessing were discussed in order to provide context for model development. The model was described, and the resulting output was investigated. Though the model provides a strong prediction capability overall, there is suggested a slight overfit of the model to the data when comparing the combined training+validation set against the training data. These limitations could be related to the model development, and were discussed alongside other potential points of concern.
+
+
+
+
+\end{document}
